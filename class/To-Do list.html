@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Todo List</title>
+  </head>
+  <body>
+    <h1>Todo List</h1>
+    <form>
+      <input
+        type="text"
+        name="taskInput"
+        id="taskInput"
+        required
+        placeholder="Enter the Task"
+      />
+      <button type="submit">Add Task</button>
+    </form>
+    <div id="taskCont"></div>
+  </body>
+  <script>
+    var form = document.querySelector("form");
+    var taskInput = document.querySelector("#taskInput");
+    var taskCont = document.querySelector("#taskCont");
+    var taskList = []; 
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      taskList.push(taskInput.value);
+      console.log(taskList);
+      taskInput.value = "";
+      renderEle();
+    });
+
+    function renderEle() {
+      taskCont.innerHTML = "";
+
+      taskList.forEach((data) => {
+        taskCont.innerHTML += `<p>${data}</p>`;
+      });
+    }
+  </script>
+</html>

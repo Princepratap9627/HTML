@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    
+</body>
+<script>
+    console.log(calculateSquareRoot(20));
+    function calculateSquareRoot(num){
+        return Math.sqrt(num);
+    }
+
+    console.log(calculateSquareRoot(200));
+    const SquareRoot = function calculateSquareRoot(num){
+        return Math.sqrt(num);
+    };
+    console.log(SquareRoot(100));
+
+    var sqrt = (num) => num * num;
+    let obj=(name,classs) => ({
+        name,
+        classs
+    });
+    console.log(obj("xyz", "ag"));
+    console.log(sqrt(20));
+         
+    let obj1=({...args})=>({
+        "name":args[0],
+        "classs":args[1]
+    })
+    function greet(name,classs){
+        console.log(`Hello ${name} from class ${classs}`);
+    }
+</script>
+</html>

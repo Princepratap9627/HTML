@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <button onclick="randomNumberGen()">Generate Random Number</button>
+</body>
+<script>
+    function randomNumberGen(){
+        var number1=parseInt(prompt("Enter the first number:-"));
+        var number2=parseInt(prompt("Enter the second number:-"));
+        console.log(Math.floor(Math.random() *Math.max(number1,number2))-Math.min(number1,number2)+1)+Math.min(number1,number2);
+    }
+</script>
+</html>

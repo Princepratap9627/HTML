@@ -1,0 +1,264 @@
+# ============================================================
+# CNN DEMONSTRATION : FROM PIXELS TO PREDICTIONS
+# Install Environment Open CV
+# ============================================================
+
+import cv2
+import numpy as np
+import matplotlib.pyplot as plt
+
+# ------------------------------------------------------------
+# STEP 1 : INPUT IMAGE
+# ------------------------------------------------------------
+# Load image
+image = cv2.imread("Car2.jpg")
+
+# Convert BGR to RGB
+rgb_image = cv2.cvtColor(image, cv2.COLOR_BGR2RGB)
+
+# Convert RGB to Grayscale
+gray_image = cv2.cvtColor(rgb_image, cv2.COLOR_RGB2GRAY)
+
+print("RGB Image Shape :", rgb_image.shape)
+print("Gray Image Shape:", gray_image.shape)
+
+# ------------------------------------------------------------
+# STEP 2 : PADDING
+# ------------------------------------------------------------
+# Add zero padding around image
+
+padded_image = np.pad(gray_image,
+                      pad_width=1,
+                      mode='constant',
+                      constant_values=0)
+
+print("Padded Shape:", padded_image.shape)
+
+# ------------------------------------------------------------
+# STEP 3 : CONVOLUTION FUNCTION
+# ------------------------------------------------------------
+
+def convolution(image, kernel):
+
+    img_h, img_w = image.shape
+    k_h, k_w = kernel.shape
+
+    output = np.zeros(
+        (img_h - k_h + 1,
+         img_w - k_w + 1))
+
+    for i in range(output.shape[0]):
+        for j in range(output.shape[1]):
+
+            region = image[i:i+k_h,
+                           j:j+k_w]
+
+            output[i, j] = np.sum(region * kernel)
+
+    return output
+
+
+# ------------------------------------------------------------
+# COMMON FILTERS
+# ------------------------------------------------------------
+
+# Sobel Filter
+sobel_kernel = np.array([
+    [-1,0,1],
+    [-2,0,2],
+    [-1,0,1]
+])
+
+# Prewitt Filter
+prewitt_kernel = np.array([
+    [-1,0,1],
+    [-1,0,1],
+    [-1,0,1]
+])
+
+# Laplacian Filter
+laplacian_kernel = np.array([
+    [0,1,0],
+    [1,-4,1],
+    [0,1,0]
+])
+
+# Apply Filters
+sobel_output = convolution(padded_image,
+                           sobel_kernel)
+
+prewitt_output = convolution(padded_image,
+                             prewitt_kernel)
+
+laplacian_output = convolution(padded_image,
+                               laplacian_kernel)
+
+# ------------------------------------------------------------
+# STEP 4 : ReLU ACTIVATION
+# ------------------------------------------------------------
+
+def relu(x):
+    return np.maximum(0, x)
+
+relu_output = relu(sobel_output)
+
+# ------------------------------------------------------------
+# STEP 5 : MAX POOLING
+# ------------------------------------------------------------
+
+def max_pooling(feature_map,
+                size=2,
+                stride=2):
+
+    h, w = feature_map.shape
+
+    output_h = (h-size)//stride + 1
+    output_w = (w-size)//stride + 1
+
+    pooled = np.zeros((output_h,
+                       output_w))
+
+    for i in range(output_h):
+        for j in range(output_w):
+
+            region = feature_map[
+                i*stride:i*stride+size,
+                j*stride:j*stride+size
+            ]
+
+            pooled[i,j] = np.max(region)
+
+    return pooled
+
+max_pool_output = max_pooling(relu_output)
+
+# ------------------------------------------------------------
+# STEP 6 : AVERAGE POOLING
+# ------------------------------------------------------------
+
+def average_pooling(feature_map,
+                    size=2,
+                    stride=2):
+
+    h, w = feature_map.shape
+
+    output_h = (h-size)//stride + 1
+    output_w = (w-size)//stride + 1
+
+    pooled = np.zeros((output_h,
+                       output_w))
+
+    for i in range(output_h):
+        for j in range(output_w):
+
+            region = feature_map[
+                i*stride:i*stride+size,
+                j*stride:j*stride+size
+            ]
+
+            pooled[i,j] = np.mean(region)
+
+    return pooled
+
+
+avg_pool_output = average_pooling(relu_output)
+
+# ------------------------------------------------------------
+# STEP 7 : FLATTEN LAYER
+# ------------------------------------------------------------
+
+flatten = max_pool_output.flatten()
+
+print("\nFlatten Shape :", flatten.shape)
+
+# ------------------------------------------------------------
+# STEP 8 : FULLY CONNECTED LAYER
+# ------------------------------------------------------------
+
+input_nodes = flatten.shape[0]
+hidden_nodes = 8
+output_nodes = 3
+
+# Random weights
+np.random.seed(42)
+
+W1 = np.random.randn(input_nodes,
+                     hidden_nodes)
+
+W2 = np.random.randn(hidden_nodes,
+                     output_nodes)
+
+b1 = np.random.randn(hidden_nodes)
+b2 = np.random.randn(output_nodes)
+
+# Hidden Layer
+hidden = np.dot(flatten, W1) + b1
+hidden = relu(hidden)
+
+# Output Layer
+output = np.dot(hidden, W2) + b2
+
+# Softmax
+exp_values = np.exp(output -
+                    np.max(output))
+
+probabilities = exp_values / np.sum(exp_values)
+
+print("\nClass Probabilities:")
+print(probabilities)
+
+# ------------------------------------------------------------
+# STEP 9 : OUTPUT PREDICTION
+# ------------------------------------------------------------
+
+classes = ['Car', 'Bike', 'Truck']
+
+prediction = classes[np.argmax(probabilities)]
+
+print("\nPredicted Class :", prediction)
+
+# ------------------------------------------------------------
+# VISUALIZATION
+# ------------------------------------------------------------
+
+plt.figure(figsize=(16,10))
+
+plt.subplot(2,4,1)
+plt.imshow(rgb_image)
+plt.title("Input RGB")
+
+plt.subplot(2,4,2)
+plt.imshow(gray_image, cmap='gray')
+plt.title("Grayscale")
+
+plt.subplot(2,4,3)
+plt.imshow(sobel_output,
+           cmap='gray')
+plt.title("Convolution")
+
+plt.subplot(2,4,4)
+plt.imshow(relu_output,
+           cmap='gray')
+plt.title("ReLU")
+
+plt.subplot(2,4,5)
+plt.imshow(max_pool_output,
+           cmap='gray')
+plt.title("Max Pooling")
+
+plt.subplot(2,4,6)
+plt.imshow(avg_pool_output,
+           cmap='gray')
+plt.title("Average Pooling")
+
+plt.subplot(2,4,7)
+plt.plot(flatten[:200])
+plt.title("Flatten")
+
+plt.subplot(2,4,8)
+plt.bar(classes,
+        probabilities)
+plt.title("Prediction")
+
+plt.tight_layout()
+plt.show()
